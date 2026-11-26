@@ -1,0 +1,61 @@
+name: Build Mantra Zen APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Installable Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK (Installable on Android)
+        run: gradle assembleDebug --stacktrace
+
+      - name: Rename APK for easy download
+        run: |
+          mkdir -p release-output
+          cp app/build/outputs/apk/debug/app-debug.apk release-output/MantraZen-installable.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MantraZen-APK
+          path: release-output/MantraZen-installable.apk
+          retention-days: 30
+
+      - name: Publish Latest APK to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          name: Mantra Zen — Latest Auto-Build APK
+          body: |
+            Automatically built by GitHub Actions (no Android Studio required).
+
+            **How to install on your Android phone:**
+            1. Download `MantraZen-installable.apk` below.
+            2. Tap the downloaded file and allow **Install unknown apps** if prompted.
+            3. Open **Mantra Zen**, tap the top-right **Shield** icon, grant the 3 permissions, and pick your allowed emergency contact.
+          files: release-output/MantraZen-installable.apk
+          make_latest: true

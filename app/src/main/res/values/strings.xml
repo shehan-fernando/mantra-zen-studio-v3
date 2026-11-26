@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mantra Zen</string>
+    <string name="notification_listener_label">Mantra Zen Distraction Blocker</string>
+    <string name="zen_channel_name">Zen Mode Protection</string>
+    <string name="zen_channel_description">Keeps Do Not Disturb and emergency contact whitelisting active while chanting.</string>
+</resources>
